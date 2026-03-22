@@ -12,21 +12,19 @@ from analysis.price_chart import plot_price_history, plot_price_comparison
 logger = logging.getLogger(__name__)
 
 HTML_TEMPLATE = """<!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎯 Fırsat Avcısı – Fiyat Raporu</title>
+<title>Price Hunter — report</title>
 <style>
   :root{{
-    --bg:
-    --accent:
-    --gold:
-    --border:
+    --bg:#0f0f1a;--card:#1a1a2e;--card2:#16213e;--text:#e8e8f0;--muted:#8888aa;
+    --accent:#6c63ff;--green:#43c6ac;--red:#ff6584;--gold:#ffd200;--border:#2a2a4a;
   }}
   *{{box-sizing:border-box;margin:0;padding:0}}
   body{{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}}
-  header{{background:linear-gradient(135deg,
+  header{{background:linear-gradient(135deg,#6c63ff,#43c6ac);padding:2.5rem 2rem;color:#fff}}
   header h1{{font-size:2.4rem;font-weight:800;letter-spacing:-1px}}
   header p{{margin-top:.5rem;opacity:.9;font-size:1rem}}
   .container{{max-width:1200px;margin:0 auto;padding:2rem}}
@@ -58,29 +56,29 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>🎯 Fırsat Avcısı</h1>
-  <p>Fiyat Takip Raporu • {generated_at}</p>
+  <h1>Price Hunter</h1>
+  <p>Price tracking report • {generated_at}</p>
 </header>
 <div class="container">
   <div class="stats">
-    <div class="stat-card"><div class="value">{total_products}</div><div class="label">Takip Edilen Ürün</div></div>
-    <div class="stat-card"><div class="value" style="color:var(--green)">{opportunity_count}</div><div class="label">Aktif Fırsat</div></div>
-    <div class="stat-card"><div class="value" style="color:var(--gold)">{total_checks}</div><div class="label">Toplam Kontrol</div></div>
-    <div class="stat-card"><div class="value" style="color:var(--red)">{out_of_stock}</div><div class="label">Stok Dışı</div></div>
+    <div class="stat-card"><div class="value">{total_products}</div><div class="label">Watched products</div></div>
+    <div class="stat-card"><div class="value" style="color:var(--green)">{opportunity_count}</div><div class="label">At target</div></div>
+    <div class="stat-card"><div class="value" style="color:var(--gold)">{total_checks}</div><div class="label">Total checks</div></div>
+    <div class="stat-card"><div class="value" style="color:var(--red)">{out_of_stock}</div><div class="label">Out of stock</div></div>
   </div>
 
   {comparison_chart}
 
-  <div class="section-title">📦 Ürün Detayları</div>
+  <div class="section-title">📦 Products</div>
   {products_html}
 
-  <div class="section-title">📜 Tüm Fiyat Geçmişi</div>
+  <div class="section-title">📜 Price history</div>
   <table>
-    <thead><tr><th>Ürün</th><th>Fiyat</th><th>Stok</th><th>Tarih</th></tr></thead>
+    <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Date</th></tr></thead>
     <tbody>{history_rows}</tbody>
   </table>
 </div>
-<footer>Fırsat Avcısı – Python Web Scraping Projesi © 2024</footer>
+<footer>Price Hunter</footer>
 </body>
 </html>"""
 
@@ -130,9 +128,9 @@ def generate_report() -> Path:
             price_change_html = f'<span style="color:{color}">{arrow} {abs(delta):,.2f}</span>'
 
         badge = (
-            '<span class="badge badge-gold">🎯 FIRSAT!</span>' if is_opportunity
-            else ('<span class="badge badge-red">❌ Stok Yok</span>' if not in_stock
-                  else '<span class="badge badge-green">✅ Takipte</span>')
+            '<span class="badge badge-gold">🎯 At target</span>' if is_opportunity
+            else ('<span class="badge badge-red">❌ Out of stock</span>' if not in_stock
+                  else '<span class="badge badge-green">✅ Watching</span>')
         )
 
         products_html_parts.append(f"""
@@ -146,18 +144,18 @@ def generate_report() -> Path:
               <div class="p-val" style="color:{'var(--gold)' if is_opportunity else 'var(--text)'}">
                 {f'{current_price:,.2f}' if current_price else '—'}
               </div>
-              <div class="p-lbl">Güncel Fiyat {price_change_html}</div>
+              <div class="p-lbl">Current price {price_change_html}</div>
             </div>
             <div class="price-box">
               <div class="p-val" style="color:var(--muted)">{product.threshold:,.2f}</div>
-              <div class="p-lbl">Hedef Eşik</div>
+              <div class="p-lbl">Target</div>
             </div>
             <div class="price-box">
               <div class="p-val" style="color:var(--accent)">{len(history)}</div>
-              <div class="p-lbl">Kontrol Sayısı</div>
+              <div class="p-lbl">Checks</div>
             </div>
           </div>
-          <div><a class="url-link" href="{product.url}" target="_blank">🔗 Ürün Sayfası</a></div>
+          <div><a class="url-link" href="{product.url}" target="_blank">🔗 Product page</a></div>
           {chart_html}
         </div>""")
 
@@ -176,7 +174,7 @@ def generate_report() -> Path:
     comp_chart_html = ""
     if comparison_data:
         cp = plot_price_comparison(comparison_data)
-        comp_chart_html = f'<div class="section-title">📊 Fiyat Karşılaştırması</div>{_img_tag(cp)}'
+        comp_chart_html = f'<div class="section-title">📊 Price vs target</div>{_img_tag(cp)}'
 
     html = HTML_TEMPLATE.format(
         generated_at     = datetime.now().strftime("%d.%m.%Y %H:%M"),
@@ -185,12 +183,12 @@ def generate_report() -> Path:
         total_checks     = total_checks,
         out_of_stock     = out_of_stock,
         comparison_chart = comp_chart_html,
-        products_html    = "\n".join(products_html_parts) or "<p style='color:var(--muted)'>Henüz ürün eklenmedi.</p>",
-        history_rows     = "\n".join(all_history_rows) or "<tr><td colspan='4' style='text-align:center;color:var(--muted)'>Fiyat kaydı yok</td></tr>",
+        products_html    = "\n".join(products_html_parts) or "<p style='color:var(--muted)'>No products yet.</p>",
+        history_rows     = "\n".join(all_history_rows) or "<tr><td colspan='4' style='text-align:center;color:var(--muted)'>No history</td></tr>",
     )
 
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)
 
-    logger.info(f"Rapor oluşturuldu: {out_path}")
+    logger.info(f"Report written: {out_path}")
     return out_path

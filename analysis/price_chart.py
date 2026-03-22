@@ -40,19 +40,19 @@ def plot_price_history(product_id: int, product_name: str,
     _apply_theme(fig, ax)
 
     ax.plot(dates, prices, color=CHART_COLORS[0], linewidth=2.5,
-            marker="o", markersize=5, label="Fiyat")
+            marker="o", markersize=5, label="Price")
     ax.axhline(y=threshold, color=CHART_COLORS[1], linewidth=1.8,
-               linestyle="--", label=f"Eşik: {threshold:,.0f}")
+               linestyle="--", label=f"Target: {threshold:,.0f}")
 
     ax.fill_between(dates, prices, threshold,
                     where=[p < threshold for p in prices],
-                    color=CHART_COLORS[2], alpha=0.25, label="Fırsat Bölgesi")
+                    color=CHART_COLORS[2], alpha=0.25, label="Below target")
 
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b\n%H:%M"))
     fig.autofmt_xdate()
 
-    ax.set_title(f"Fiyat Geçmişi – {product_name}", fontsize=14, pad=15)
-    ax.set_ylabel("Fiyat")
+    ax.set_title(f"Price history — {product_name}", fontsize=14, pad=15)
+    ax.set_ylabel("Price")
     legend = ax.legend(facecolor="#333355", edgecolor="#555577", labelcolor=CHART_FG)
 
     out = CHARTS_DIR / f"product_{product_id}_history.png"
@@ -76,18 +76,18 @@ def plot_price_comparison(products_data: list[dict]) -> Optional[Path]:
     fig, ax = plt.subplots(figsize=(max(8, len(names) * 1.4), 6))
     _apply_theme(fig, ax)
 
-    bars = ax.bar([i - 0.2 for i in x], prices,    0.38, label="Güncel Fiyat",  color=CHART_COLORS[0])
-    ax.bar(       [i + 0.2 for i in x], thresholds, 0.38, label="Hedef Eşik",    color=CHART_COLORS[1])
+    bars = ax.bar([i - 0.2 for i in x], prices,    0.38, label="Current",  color=CHART_COLORS[0])
+    ax.bar(       [i + 0.2 for i in x], thresholds, 0.38, label="Target",    color=CHART_COLORS[1])
 
     for i, (p, t) in enumerate(zip(prices, thresholds)):
         if p < t:
-            ax.annotate("🎯 FIRSAT!", (i - 0.2, p + (max(prices) * 0.01)),
+            ax.annotate("🎯 Deal", (i - 0.2, p + (max(prices) * 0.01)),
                         ha="center", color=CHART_COLORS[2], fontsize=9, fontweight="bold")
 
     ax.set_xticks(list(x))
     ax.set_xticklabels(names, rotation=20, ha="right")
-    ax.set_title("Ürün Fiyatı vs Hedef Eşik Karşılaştırması", fontsize=14, pad=15)
-    ax.set_ylabel("Fiyat")
+    ax.set_title("Current price vs target", fontsize=14, pad=15)
+    ax.set_ylabel("Price")
     ax.legend(facecolor="#333355", edgecolor="#555577", labelcolor=CHART_FG)
 
     out = CHARTS_DIR / "price_comparison.png"
